@@ -28,7 +28,7 @@ ACCENT_SOFT = "#0f766e"
 INK = "#f1f5f9"
 MUTED = "#94a3b8"
 GRID = "#1e222b"
-PALETTE = ["#2dd4bf", "#14b8a6", "#5eead4", "#64748b", "#94a3b8", "#475569"]
+PALETTE = ["#2dd4bf", "#38bdf8", "#818cf8", "#fbbf24", "#fb7185", "#a78bfa", "#34d399", "#f97316", "#f472b6"]
 
 ORDINAL_LABELS = {
     "Education": {
@@ -294,12 +294,13 @@ with tab_overview:
                 x="median",
                 y="JobRole",
                 orientation="h",
+                color="median",
+                color_continuous_scale="Tealgrn",
                 text="median",
-                color_discrete_sequence=[ACCENT],
                 labels={"median": "Median Monthly Income", "JobRole": ""},
             )
             fig_role.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-            fig_role.update_layout(xaxis_range=[0, role_summary["median"].max() * 1.18])
+            fig_role.update_layout(xaxis_range=[0, role_summary["median"].max() * 1.18], coloraxis_showscale=False)
             st.plotly_chart(style_fig(fig_role, "Median Pay by Role", height=360), use_container_width=True)
 
         with c2:
@@ -313,12 +314,13 @@ with tab_overview:
                 lvl_summary,
                 x="JobLevel",
                 y="MonthlyIncome",
+                color="JobLevel",
                 text="MonthlyIncome",
-                color_discrete_sequence=["#64748b"],
+                color_discrete_sequence=PALETTE,
                 labels={"MonthlyIncome": "Median Income", "JobLevel": ""},
             )
             fig_lvl.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-            fig_lvl.update_layout(yaxis_range=[0, lvl_summary["MonthlyIncome"].max() * 1.2])
+            fig_lvl.update_layout(yaxis_range=[0, lvl_summary["MonthlyIncome"].max() * 1.2], showlegend=False)
             st.plotly_chart(style_fig(fig_lvl, "Median Pay by Job Level", height=360), use_container_width=True)
 
         fig_exp = px.scatter(
@@ -448,19 +450,19 @@ with tab_predict:
         fig_rng.add_trace(
             go.Scatter(
                 x=[res["low"], res["high"]], y=["", ""],
-                mode="lines", line=dict(color="#115e59", width=14),
+                mode="lines", line=dict(color="#0ea5e9", width=14),
                 name="Estimated range", hoverinfo="skip",
             )
         )
         fig_rng.add_trace(
             go.Scatter(
                 x=[res["estimate"]], y=[""],
-                mode="markers", marker=dict(color=ACCENT, size=14),
+                mode="markers", marker=dict(color="#2dd4bf", size=15, line=dict(color="#f8fafc", width=2)),
                 name="Estimate",
             )
         )
-        fig_rng.add_vline(x=role_med, line_dash="dash", line_color="#cbd5e1", annotation_text=f"Role median ({role_med:,.0f})")
-        fig_rng.add_vline(x=overall_med, line_dash="dot", line_color="#64748b", annotation_text=f"Overall ({overall_med:,.0f})", annotation_position="bottom")
+        fig_rng.add_vline(x=role_med, line_dash="dash", line_color="#fbbf24", annotation_text=f"Role median ({role_med:,.0f})")
+        fig_rng.add_vline(x=overall_med, line_dash="dot", line_color="#a78bfa", annotation_text=f"Overall ({overall_med:,.0f})", annotation_position="bottom")
         fig_rng.update_layout(
             yaxis=dict(showticklabels=False, showgrid=False),
             xaxis=dict(title="Monthly Income", range=[0, max(res["high"], role_med, overall_med) * 1.25]),
@@ -483,12 +485,13 @@ with tab_personas:
             x="Median_MonthlyIncome",
             y="CareerPersona",
             orientation="h",
+            color="CareerPersona",
             text="Median_MonthlyIncome",
-            color_discrete_sequence=[ACCENT],
+            color_discrete_sequence=PALETTE,
             labels={"Median_MonthlyIncome": "Median Income", "CareerPersona": ""},
         )
         fig_p.update_traces(texttemplate="%{text:,.0f}", textposition="outside")
-        fig_p.update_layout(xaxis_range=[0, p_sorted["Median_MonthlyIncome"].max() * 1.22])
+        fig_p.update_layout(xaxis_range=[0, p_sorted["Median_MonthlyIncome"].max() * 1.22], showlegend=False)
         st.plotly_chart(style_fig(fig_p, "Median Income by Persona", height=320), use_container_width=True)
     with c2:
         fig_b = px.scatter(
@@ -496,12 +499,14 @@ with tab_personas:
             x="Mean_TotalWorkingYears",
             y="Mean_Age",
             size="Employee_Count",
+            color="CareerPersona",
             text="CareerPersona",
             size_max=46,
-            color_discrete_sequence=["#64748b"],
+            color_discrete_sequence=PALETTE,
             labels={"Mean_TotalWorkingYears": "Avg Total Experience (yrs)", "Mean_Age": "Avg Age"},
         )
         fig_b.update_traces(textposition="top center")
+        fig_b.update_layout(showlegend=False)
         st.plotly_chart(style_fig(fig_b, "Experience vs. Age (Size = Headcount)", height=320), use_container_width=True)
 
     st.dataframe(
@@ -537,9 +542,10 @@ with tab_insights:
         x="lift",
         y="antecedents",
         orientation="h",
+        color="confidence",
+        color_continuous_scale="Plasma",
         text="lift",
-        color_discrete_sequence=[ACCENT],
-        labels={"lift": "Lift (vs. average)", "antecedents": ""},
+        labels={"lift": "Lift (vs. average)", "antecedents": "", "confidence": "Confidence"},
     )
     fig_r.update_traces(texttemplate="%{text:.2f}×", textposition="outside")
     fig_r.update_layout(yaxis={"categoryorder": "total ascending"}, xaxis_range=[0, top_rules["lift"].max() * 1.18])
@@ -597,22 +603,25 @@ with tab_accuracy:
     )
     sub = preds_df[preds_df["variant"] == sel_var].copy()
     sub["residual"] = sub["actual"] - sub["predicted"]
+    sub["in_range"] = ((sub["actual"] >= sub["low"]) & (sub["actual"] <= sub["high"])).map(
+        {True: "Inside range", False: "Outside range"}
+    )
 
     c1, c2 = st.columns(2)
     with c1:
         fig_pva = px.scatter(
-            sub, x="actual", y="predicted", opacity=0.6,
-            color_discrete_sequence=[ACCENT],
-            labels={"actual": "Actual Income", "predicted": "Predicted Income"},
+            sub, x="actual", y="predicted", color="in_range", opacity=0.72,
+            color_discrete_map={"Inside range": "#2dd4bf", "Outside range": "#fb7185"},
+            labels={"actual": "Actual Income", "predicted": "Predicted Income", "in_range": ""},
         )
         lo_v = float(min(sub["actual"].min(), sub["predicted"].min()))
         hi_v = float(max(sub["actual"].max(), sub["predicted"].max()))
-        fig_pva.add_shape(type="line", x0=lo_v, y0=lo_v, x1=hi_v, y1=hi_v, line=dict(color="#94a3b8", dash="dash"))
+        fig_pva.add_shape(type="line", x0=lo_v, y0=lo_v, x1=hi_v, y1=hi_v, line=dict(color="#fbbf24", dash="dash"))
         st.plotly_chart(style_fig(fig_pva, "Actual vs. Predicted Income", height=330), use_container_width=True)
     with c2:
         fig_res = px.histogram(
-            sub, x="residual", nbins=26, color_discrete_sequence=["#64748b"],
+            sub, x="residual", nbins=26, color_discrete_sequence=["#38bdf8"],
             labels={"residual": "Error (Actual − Predicted)"},
         )
-        fig_res.add_vline(x=0, line_dash="dash", line_color="#94a3b8")
+        fig_res.add_vline(x=0, line_dash="dash", line_color="#fb7185")
         st.plotly_chart(style_fig(fig_res, "Prediction Error Distribution", height=330), use_container_width=True)
