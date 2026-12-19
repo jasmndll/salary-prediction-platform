@@ -1,6 +1,6 @@
 # Employee Salary Prediction Platform (Project 17)
 
-Predicts an employee's **`MonthlyIncome`** using the **IBM HR Analytics Employee Attrition & Performance** dataset. Built for a university Predictive Analytics course, the platform pairs a reproducible Python ML pipeline (regression + clustering + association rules + PCA + salary-band classification) with a Streamlit app and a React dashboard prepared for a future Spring Boot REST API.
+Predicts an employee's **`MonthlyIncome`** using the **IBM HR Analytics Employee Attrition & Performance** dataset. Built for a university Predictive Analytics course, the platform pairs a reproducible Python ML pipeline (regression + clustering + association rules + PCA + salary-band classification) with an interactive **Streamlit** dashboard.
 
 > **v1 → v2 Migration Note**: `v1` used the Stack Overflow Developer Survey 2025 dataset and is preserved in Git history at tag **`v1-stackoverflow`**. `v2` moved to the IBM HR Analytics dataset to cover department, job-level, role, tenure, and performance attributes using strictly course-syllabus models and leak-free train-only fitting.
 
@@ -129,11 +129,10 @@ Predicts an employee's **`MonthlyIncome`** using the **IBM HR Analytics Employee
 ```text
 data/                    IBM HR CSV (gitignored), processed/ splits (gitignored), data/README.md
 notebooks/               01_problem_and_data.ipynb through 08_salary_band_classification.ipynb
-ml/                      features.py, train.py, predict.py, test_predict.py, schema.json, export_dashboard_data.py
+ml/                      features.py, train.py, predict.py, test_predict.py, schema.json
 ml/artifacts/            salary_model.joblib, association_rules.csv, career_personas.csv
 outputs/                 predictions.csv (test-set predictions and residual ranges for both variants)
 dashboard/               app.py (Streamlit interactive analytics & prediction tool)
-frontend/                React 19 + Vite + Tailwind + Recharts web UI (reads dashboard.json)
 backend/                 Planned Spring Boot REST API (not implemented yet)
 ```
 
@@ -152,10 +151,9 @@ pip install -r ml\requirements.txt
 
 **3. Run notebooks** `01` → `08` in order inside `notebooks/`.
 
-**4. Train, export artifacts & run tests**
+**4. Train artifacts & run tests**
 ```powershell
 python ml\train.py
-python ml\export_dashboard_data.py
 pytest ml\ -v
 ```
 
@@ -164,19 +162,12 @@ pytest ml\ -v
 streamlit run dashboard\app.py
 ```
 
-**6. Launch React frontend**
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
 ---
 
 ## Planned Backend Architecture (Spring Boot)
 
 ```text
-React Frontend / Client
+Client / API Consumer
         |
 Spring Boot REST API  --->  PostgreSQL (users, prediction history)
         |
@@ -192,8 +183,7 @@ Planned endpoints:
 ## Tech Stack
 
 - **ML & Data**: Python 3.13, pandas, NumPy, scikit-learn, SciPy, mlxtend, joblib, matplotlib, seaborn, pytest
-- **Python Dashboard**: Streamlit, Plotly
-- **Frontend**: React 19, Vite 8, Tailwind CSS, Recharts, lucide-react
+- **Dashboard**: Streamlit, Plotly
 - **Planned Backend**: Java 21, Spring Boot, PostgreSQL
 
 ## License
