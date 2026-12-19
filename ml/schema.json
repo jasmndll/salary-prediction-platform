@@ -1,0 +1,298 @@
+{
+  "allowed_variants": [
+    "benchmark",
+    "profile"
+  ],
+  "default_variant": "profile",
+  "variants": {
+    "benchmark": {
+      "required_fields": [
+        "Age",
+        "BusinessTravel",
+        "Department",
+        "DistanceFromHome",
+        "Education",
+        "EducationField",
+        "EnvironmentSatisfaction",
+        "Gender",
+        "JobInvolvement",
+        "JobLevel",
+        "JobRole",
+        "JobSatisfaction",
+        "MaritalStatus",
+        "NumCompaniesWorked",
+        "OverTime",
+        "PerformanceRating",
+        "RelationshipSatisfaction",
+        "StockOptionLevel",
+        "TotalWorkingYears",
+        "TrainingTimesLastYear",
+        "WorkLifeBalance",
+        "YearsAtCompany",
+        "YearsInCurrentRole",
+        "YearsSinceLastPromotion",
+        "YearsWithCurrManager"
+      ],
+      "categorical": {
+        "BusinessTravel": [
+          "Non-Travel",
+          "Travel_Frequently",
+          "Travel_Rarely"
+        ],
+        "Department": [
+          "Human Resources",
+          "Research & Development",
+          "Sales"
+        ],
+        "EducationField": [
+          "Human Resources",
+          "Life Sciences",
+          "Marketing",
+          "Medical",
+          "Other",
+          "Technical Degree"
+        ],
+        "Gender": [
+          "Female",
+          "Male"
+        ],
+        "JobRole": [
+          "Healthcare Representative",
+          "Human Resources",
+          "Laboratory Technician",
+          "Manager",
+          "Manufacturing Director",
+          "Research Director",
+          "Research Scientist",
+          "Sales Executive",
+          "Sales Representative"
+        ],
+        "MaritalStatus": [
+          "Divorced",
+          "Married",
+          "Single"
+        ],
+        "OverTime": [
+          "No",
+          "Yes"
+        ]
+      },
+      "numeric": {
+        "Age": {
+          "min": 18.0,
+          "max": 60.0
+        },
+        "DistanceFromHome": {
+          "min": 1.0,
+          "max": 29.0
+        },
+        "Education": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "EnvironmentSatisfaction": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "JobInvolvement": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "JobLevel": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "JobSatisfaction": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "NumCompaniesWorked": {
+          "min": 0.0,
+          "max": 9.0
+        },
+        "PerformanceRating": {
+          "min": 3.0,
+          "max": 4.0
+        },
+        "RelationshipSatisfaction": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "StockOptionLevel": {
+          "min": 0.0,
+          "max": 3.0
+        },
+        "TotalWorkingYears": {
+          "min": 0.0,
+          "max": 40.0
+        },
+        "TrainingTimesLastYear": {
+          "min": 0.0,
+          "max": 6.0
+        },
+        "WorkLifeBalance": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "YearsAtCompany": {
+          "min": 0.0,
+          "max": 40.0
+        },
+        "YearsInCurrentRole": {
+          "min": 0.0,
+          "max": 18.0
+        },
+        "YearsSinceLastPromotion": {
+          "min": 0.0,
+          "max": 15.0
+        },
+        "YearsWithCurrManager": {
+          "min": 0.0,
+          "max": 17.0
+        }
+      }
+    },
+    "profile": {
+      "required_fields": [
+        "Age",
+        "BusinessTravel",
+        "Department",
+        "DistanceFromHome",
+        "Education",
+        "EducationField",
+        "EnvironmentSatisfaction",
+        "Gender",
+        "JobInvolvement",
+        "JobRole",
+        "JobSatisfaction",
+        "MaritalStatus",
+        "NumCompaniesWorked",
+        "OverTime",
+        "PerformanceRating",
+        "RelationshipSatisfaction",
+        "StockOptionLevel",
+        "TotalWorkingYears",
+        "TrainingTimesLastYear",
+        "WorkLifeBalance",
+        "YearsAtCompany",
+        "YearsInCurrentRole",
+        "YearsSinceLastPromotion",
+        "YearsWithCurrManager"
+      ],
+      "categorical": {
+        "BusinessTravel": [
+          "Non-Travel",
+          "Travel_Frequently",
+          "Travel_Rarely"
+        ],
+        "Department": [
+          "Human Resources",
+          "Research & Development",
+          "Sales"
+        ],
+        "EducationField": [
+          "Human Resources",
+          "Life Sciences",
+          "Marketing",
+          "Medical",
+          "Other",
+          "Technical Degree"
+        ],
+        "Gender": [
+          "Female",
+          "Male"
+        ],
+        "JobRole": [
+          "Healthcare Representative",
+          "Human Resources",
+          "Laboratory Technician",
+          "Manager",
+          "Manufacturing Director",
+          "Research Director",
+          "Research Scientist",
+          "Sales Executive",
+          "Sales Representative"
+        ],
+        "MaritalStatus": [
+          "Divorced",
+          "Married",
+          "Single"
+        ],
+        "OverTime": [
+          "No",
+          "Yes"
+        ]
+      },
+      "numeric": {
+        "Age": {
+          "min": 18.0,
+          "max": 60.0
+        },
+        "DistanceFromHome": {
+          "min": 1.0,
+          "max": 29.0
+        },
+        "Education": {
+          "min": 1.0,
+          "max": 5.0
+        },
+        "EnvironmentSatisfaction": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "JobInvolvement": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "JobSatisfaction": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "NumCompaniesWorked": {
+          "min": 0.0,
+          "max": 9.0
+        },
+        "PerformanceRating": {
+          "min": 3.0,
+          "max": 4.0
+        },
+        "RelationshipSatisfaction": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "StockOptionLevel": {
+          "min": 0.0,
+          "max": 3.0
+        },
+        "TotalWorkingYears": {
+          "min": 0.0,
+          "max": 40.0
+        },
+        "TrainingTimesLastYear": {
+          "min": 0.0,
+          "max": 6.0
+        },
+        "WorkLifeBalance": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "YearsAtCompany": {
+          "min": 0.0,
+          "max": 40.0
+        },
+        "YearsInCurrentRole": {
+          "min": 0.0,
+          "max": 18.0
+        },
+        "YearsSinceLastPromotion": {
+          "min": 0.0,
+          "max": 15.0
+        },
+        "YearsWithCurrManager": {
+          "min": 0.0,
+          "max": 17.0
+        }
+      }
+    }
+  }
+}

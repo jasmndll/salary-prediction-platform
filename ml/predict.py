@@ -1,14 +1,20 @@
-import os
 import json
+import os
+import sys
+
 import joblib
 import numpy as np
 import pandas as pd
 
 # Path configuration
 _CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+_ROOT_DIR = os.path.abspath(os.path.join(_CURRENT_DIR, ".."))
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
+
 _ARTIFACTS_DIR = os.path.join(_CURRENT_DIR, "artifacts")
 _MODEL_PATH = os.path.join(_ARTIFACTS_DIR, "salary_model.joblib")
-_SCHEMA_PATH = os.path.join(_ARTIFACTS_DIR, "schema.json")
+_SCHEMA_PATH = os.path.join(_CURRENT_DIR, "schema.json")
 
 # Module-level caching for model artifact and schema
 _ARTIFACT = None
@@ -23,24 +29,35 @@ def _load_artifacts():
         _ARTIFACT = joblib.load(_MODEL_PATH)
     if _SCHEMA is None:
         if not os.path.exists(_SCHEMA_PATH):
-            raise FileNotFoundError(f"Schema artifact not found at {_SCHEMA_PATH}")
+            raise FileNotFoundError(f"Schema file not found at {_SCHEMA_PATH}")
         with open(_SCHEMA_PATH, "r", encoding="utf-8") as f:
             _SCHEMA = json.load(f)
     return _ARTIFACT, _SCHEMA
 
 
-def validate_payload(payload: dict, schema: dict, feature_columns: list) -> None:
-    """Validate payload fields, categories, and numeric bounds against schema.json."""
+def validate_payload(payload: dict, schema: dict) -> str:
+    """Validate payload variant, required fields, categories, and numeric bounds."""
     if not isinstance(payload, dict):
         raise ValueError(f"Payload must be a dictionary, got {type(payload).__name__}")
 
+    allowed_variants = schema.get("allowed_variants", ["benchmark", "profile"])
+    default_variant = schema.get("default_variant", "profile")
+    variant = payload.get("variant", default_variant)
+    if not isinstance(variant, str) or variant not in allowed_variants:
+        raise ValueError(
+            f"Unknown variant: '{variant}'. Allowed variants are: {allowed_variants}"
+        )
+
+    v_schema = schema["variants"][variant]
+    required_fields = v_schema["required_fields"]
+
     # Check for missing required fields
-    for col in feature_columns:
+    for col in required_fields:
         if col not in payload:
             raise ValueError(f"Missing required field: '{col}'")
 
-    # Validate categorical fields against allowed categories from training data
-    for col, allowed_categories in schema.get("categorical", {}).items():
+    # Validate categorical fields
+    for col, allowed_categories in v_schema.get("categorical", {}).items():
         val = payload[col]
         if str(val) not in allowed_categories:
             raise ValueError(
@@ -48,7 +65,7 @@ def validate_payload(payload: dict, schema: dict, feature_columns: list) -> None
             )
 
     # Validate numeric fields against min and max bounds
-    for col, bounds in schema.get("numeric", {}).items():
+    for col, bounds in v_schema.get("numeric", {}).items():
         val = payload[col]
         if isinstance(val, bool) or not isinstance(val, (int, float)):
             raise ValueError(f"Numeric field '{col}' must be a number, got {type(val).__name__}")
@@ -59,50 +76,50 @@ def validate_payload(payload: dict, schema: dict, feature_columns: list) -> None
                 f"Numeric field '{col}' value {val} is out of allowed range [{min_val}, {max_val}]"
             )
 
+    return variant
+
 
 def predict(payload: dict) -> dict:
-    """Predict salary quantiles (p25, p50, p75) from an input payload.
-    
-    Validates input against schema.json, enforces monotonic ordering across quantiles,
-    and returns predictions rounded to the nearest 100 in USD per year.
+    """Predict monthly income estimate and range (low, high) for the selected variant.
+
+    Variant is selected via payload['variant'] ('benchmark' or 'profile', default 'profile').
+    Outputs are rounded to the nearest 10 with guaranteed low <= estimate <= high.
     """
     artifact, schema = _load_artifacts()
-    feature_columns = artifact["feature_columns"]
-    models = artifact["models"]
+    variant = validate_payload(payload, schema)
 
-    # Validate input
-    validate_payload(payload, schema, feature_columns)
+    v_bundle = artifact["variants"][variant]
+    pipeline = v_bundle["pipeline"]
+    feature_columns = v_bundle["feature_columns"]
+    q25 = v_bundle["residual_quantiles"]["q25"]
+    q75 = v_bundle["residual_quantiles"]["q75"]
 
-    # Prepare DataFrame matching the exact feature order
     input_data = {col: [payload[col]] for col in feature_columns}
     df_input = pd.DataFrame(input_data)
 
-    # Predict log-scale and convert back via np.exp
-    raw_preds = [
-        float(np.exp(models["q25"].predict(df_input)[0])),
-        float(np.exp(models["q50"].predict(df_input)[0])),
-        float(np.exp(models["q75"].predict(df_input)[0]))
-    ]
+    pred_log = float(pipeline.predict(df_input)[0])
+    raw_low = float(np.exp(pred_log + q25))
+    raw_est = float(np.exp(pred_log))
+    raw_high = float(np.exp(pred_log + q75))
 
-    # Enforce monotonic ascending order
-    sorted_preds = sorted(raw_preds)
-
-    # Round to nearest 100
-    p25 = int(round(sorted_preds[0], -2))
-    p50 = int(round(sorted_preds[1], -2))
-    p75 = int(round(sorted_preds[2], -2))
+    low, estimate, high = sorted(
+        [
+            int(round(raw_low, -1)),
+            int(round(raw_est, -1)),
+            int(round(raw_high, -1)),
+        ]
+    )
 
     return {
-        "p25": p25,
-        "p50": p50,
-        "p75": p75,
-        "currency": "USD",
-        "period": "year"
+        "variant": variant,
+        "estimate": estimate,
+        "low": low,
+        "high": high,
+        "period": "month",
     }
 
 
 if __name__ == "__main__":
-    import sys
     if len(sys.argv) < 2:
         print("Usage: python ml/predict.py <path_to_payload_json>")
         sys.exit(1)
