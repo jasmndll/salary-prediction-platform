@@ -1,4 +1,4 @@
-# Employee Salary Prediction Platform (Project 17)
+# Employee Salary Prediction Platform 
 
 Predicts an employee's **`MonthlyIncome`** using the **IBM HR Analytics Employee Attrition & Performance** dataset. Built for a university Predictive Analytics course, the platform pairs a reproducible Python ML pipeline (regression + clustering + association rules + PCA + salary-band classification) with an interactive **Streamlit** dashboard.
 
