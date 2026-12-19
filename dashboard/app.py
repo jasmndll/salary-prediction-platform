@@ -19,6 +19,7 @@ SCHEMA_PATH = os.path.join(_ROOT_DIR, "ml", "schema.json")
 PERSONAS_PATH = os.path.join(_ROOT_DIR, "ml", "artifacts", "career_personas.csv")
 RULES_PATH = os.path.join(_ROOT_DIR, "ml", "artifacts", "association_rules.csv")
 PREDICTIONS_PATH = os.path.join(_ROOT_DIR, "outputs", "predictions.csv")
+OVERVIEW_PATH = os.path.join(_ROOT_DIR, "ml", "artifacts", "overview_data.csv")
 TRAIN_PATH = os.path.join(_ROOT_DIR, "data", "processed", "train.csv")
 TEST_PATH = os.path.join(_ROOT_DIR, "data", "processed", "test.csv")
 
@@ -200,9 +201,12 @@ def load_schema():
 
 @st.cache_data
 def load_tables():
-    train_df = pd.read_csv(TRAIN_PATH)
-    test_df = pd.read_csv(TEST_PATH)
-    full_df = pd.concat([train_df, test_df], ignore_index=True)
+    if os.path.exists(TRAIN_PATH) and os.path.exists(TEST_PATH):
+        train_df = pd.read_csv(TRAIN_PATH)
+        test_df = pd.read_csv(TEST_PATH)
+        full_df = pd.concat([train_df, test_df], ignore_index=True)
+    else:
+        full_df = pd.read_csv(OVERVIEW_PATH)
     personas_df = pd.read_csv(PERSONAS_PATH)
     rules_df = pd.read_csv(RULES_PATH)
     preds_df = pd.read_csv(PREDICTIONS_PATH)
